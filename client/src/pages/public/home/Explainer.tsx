@@ -1,16 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowUpRight, Hand, Menu, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useFacility, useMe } from '@/api/queries';
 import { defaultInterval } from '@/lib/datetime';
 import { rate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { LogoMark } from '@/components/brand/logo';
 import { gsap, useGSAP } from '@/motion/gsap';
-import { getLenis } from '@/motion/smooth-scroll';
 import { CAR_BODIES, CAR_COLORS, setMyCar, useMyCar } from '@/art/my-car';
-import { Qr } from '@/art/qr';
 import { accountLinks } from '@/layouts/guards';
 import { Bird, Bus, Cloud, Cng, Lamp, Person, Tree } from '@/art/props';
 import { Car, RearCar } from '@/art/vehicles';
@@ -219,23 +216,6 @@ export function Explainer() {
     if (mine && !pick.includes(mine)) pick[pick.length - 1] = mine;
     return pick.map((z) => ({ code: z.code, name: z.name, free: z.availableSpaces ?? z.totalSpaces }));
   }, [zones]);
-  // the barrier waits for you: scrolling pauses until you drag your ticket onto the scanner
-  const [gate, setGate] = useState<'idle' | 'waiting' | 'done'>('idle');
-  const scanned = useRef(false);
-  const lastP = useRef<number | null>(null);
-  const timing = useRef<{ start: number; end: number; dur: number } | null>(null);
-  const [target, setTarget] = useState<{ x: number; y: number } | null>(null);
-  const scan = useCallback(() => {
-    if (scanned.current) return;
-    scanned.current = true;
-    setGate('done');
-    const lenis = getLenis();
-    const t = timing.current;
-    if (lenis && t) {
-      lenis.start();
-      lenis.scrollTo(t.start + (60.6 / t.dur) * (t.end - t.start), { duration: 2.4 });
-    }
-  }, []);
 
   useGSAP(
     () => {
@@ -298,19 +278,6 @@ export function Explainer() {
           scrub: 0.7,
           onUpdate: (self) => {
             const p = self.progress;
-            timing.current = { start: self.start, end: self.end, dur: tl.duration() };
-            // pause at the barrier until the ticket is scanned (only with smooth scroll on)
-            const lock = 57.4 / tl.duration();
-            const lenis = getLenis();
-            const crossed = lastP.current != null && lastP.current < lock && p >= lock; // scrolled into it, not reloaded past it
-            lastP.current = p;
-            if (lenis && !scanned.current && crossed) {
-              lenis.scrollTo(self.start + lock * (self.end - self.start), { immediate: true, force: true });
-              lenis.stop();
-              setGate('waiting');
-              const scr = root.current?.querySelector('#scan-screen')?.getBoundingClientRect();
-              if (scr) setTarget({ x: scr.left + scr.width / 2, y: scr.top + scr.height / 2 });
-            }
             const c = [...CAPTIONS].reverse().find((c) => p >= c.at)!;
             setCap(c.k);
             setPhoneT(p < 0.2 || p > 0.445 ? -1 : Math.min(1, Math.max(0, (p - 0.205) / 0.225)));
@@ -481,47 +448,7 @@ export function Explainer() {
           </div>
         )}
 
-        {gate === 'waiting' && (
-          <div className="absolute inset-0 z-30">
-            {target && (
-              <span aria-hidden className="pointer-events-none absolute size-24 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border-4 border-[#C8E35A]" style={{ left: target.x, top: target.y }} />
-            )}
-            <div className="absolute bottom-8 left-5 flex flex-col items-start gap-3 sm:left-8">
-              <p className={cn(mono, 'flex items-center gap-2 rounded-full bg-[#16181D] px-4 py-2 text-white')}>
-                <Hand className="size-4 text-[#C8E35A]" /> Drag your ticket onto the scanner
-              </p>
-              <motion.div
-                drag
-                dragSnapToOrigin
-                dragMomentum={false}
-                whileDrag={{ scale: 1.06, rotate: -4 }}
-                onDragEnd={(e) => {
-                  // where the card actually is on screen (robust to page scroll and zoom)
-                  const card = (e.target as Element | null)?.closest('[data-ticket]')?.getBoundingClientRect();
-                  const scr = root.current?.querySelector('#scan-screen')?.getBoundingClientRect();
-                  if (!card || !scr) return;
-                  const hit = card.right > scr.left - 60 && card.left < scr.right + 60 && card.bottom > scr.top - 60 && card.top < scr.bottom + 60;
-                  if (hit) scan();
-                }}
-                initial={{ y: 40, opacity: 0, rotate: -6 }}
-                animate={{ y: 0, opacity: 1, rotate: -6 }}
-                data-ticket
-                className="w-[180px] cursor-grab touch-none select-none rounded-2xl bg-[#C8E35A] p-3 text-[#16181D] shadow-[0_24px_40px_-18px_rgb(22_24_29/0.7)] active:cursor-grabbing"
-                aria-hidden
-              >
-                <p className="font-mono text-[9px] uppercase tracking-[0.16em] opacity-60">ParkEase ticket</p>
-                <div className="flex items-baseline justify-between">
-                  <p className="font-display text-[2rem] leading-none">{STORY.bay}</p>
-                  <p className="font-mono text-[9px] uppercase opacity-60">{STORY.levelName}</p>
-                </div>
-                <div className="mt-2 rounded-lg bg-white p-1.5"><Qr className="block aspect-square w-full" /></div>
-              </motion.div>
-              <button type="button" onClick={scan} className={cn(mono, 'rounded-full border-2 border-[#16181D] bg-[#FFFDF8] px-4 py-2 text-[#16181D]')}>
-                Or tap to scan
-              </button>
-            </div>
-          </div>
-        )}
+
 
         {/* HUD */}
         <div className={cn(mono, 'absolute right-5 top-20 z-10 text-right text-[#16181D]/70 sm:right-8')}>
@@ -560,11 +487,7 @@ export function Explainer() {
             <h2 className={cn(big, 'text-[clamp(3rem,7vw,7rem)]')}>Booked.<br />Now just drive.</h2>
           </div>
           <div className={capCls(cap === 'scan')} style={{ left: 20, top: 110 }}>
-            {gate === 'waiting' ? (
-              <h2 className={cn(big, 'text-[clamp(3rem,7vw,7rem)]')}>Your ticket<br /><span className="text-[#6B8A12]">is the key.</span></h2>
-            ) : (
-              <h2 className={cn(big, 'text-[clamp(3rem,7vw,7rem)]')}>Scan.<br /><span className="text-[#6B8A12]">Barrier’s up.</span></h2>
-            )}
+            <h2 className={cn(big, 'text-[clamp(3rem,7vw,7rem)]')}>Scan.<br /><span className="text-[#6B8A12]">Barrier’s up.</span></h2>
           </div>
           <div className={capCls(cap === 'climb')} style={{ left: 20, top: 110 }}>
             <h2 className={cn(big, 'text-[clamp(3rem,7vw,7rem)]')}>Straight up<br />to Level 2.</h2>
