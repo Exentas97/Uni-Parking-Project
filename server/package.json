@@ -12,7 +12,7 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate deploy && prisma generate",
     "migrate:dev": "prisma migrate dev",
-    "seed": "tsx --env-file=.env prisma/seed.ts",
+    "seed": "tsx prisma/seed.ts",
     "reset": "prisma migrate reset --force && npm run seed",
     "test": "dotenv -e .env.test -- prisma migrate deploy && vitest run"
   },

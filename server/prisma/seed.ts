@@ -11,6 +11,7 @@
  *   staff@smartpark.test     SmartPark-Staff-1   (gate staff)
  *   customer@smartpark.test  SmartPark-Demo-1    (customer)
  */
+import 'dotenv/config';
 import { hash } from '@node-rs/argon2';
 import type { BookingStatus, ParkingType, SpaceType, VehicleType } from '../src/generated/prisma/enums.js';
 import { prisma } from '../src/lib/prisma.js';
@@ -419,10 +420,10 @@ async function main() {
   addBooking(lotSpace(0, 'R-09'), ayeshaCar, at(-16, '09:00'), at(-16, '18:00'), 'COMPLETED');
   addBooking(lotSpace(0, 'B-02'), ayeshaCar, at(-6, '11:00'), at(-6, '14:00'), 'CANCELLED');
 
-  // Background demand across every active lot: past 60 days to 10 days ahead.
+  // Background demand across every active lot: past 5 days to 5 days ahead.
   const customerVehicles = vehicles.filter((v) => v.userId > 3);
-  const historyStart = now.getTime() - 60 * 24 * HOUR;
-  const horizon = now.getTime() + 10 * 24 * HOUR;
+  const historyStart = now.getTime() - 5 * 24 * HOUR;
+  const horizon = now.getTime() + 5 * 24 * HOUR;
   for (const space of spaces) {
     const lot = lotMeta.find((l) => l.id === space.lotId)!.seed;
     if (lot.status === 'INACTIVE' && chance(0.6)) continue;
