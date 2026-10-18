@@ -6,7 +6,8 @@ function adapterFromUrl(url: string) {
   const u = new URL(url);
   const sslMode = (u.searchParams.get('ssl-mode') || u.searchParams.get('sslmode') || '').toUpperCase();
   const sslParam = u.searchParams.get('ssl');
-  const needsSsl = sslMode === 'REQUIRED' || sslMode === 'REQUIRE' || sslParam === 'true';
+  const isRemote = u.hostname !== 'localhost' && u.hostname !== '127.0.0.1';
+  const needsSsl = sslMode === 'REQUIRED' || sslMode === 'REQUIRE' || sslParam === 'true' || isRemote;
 
   return new PrismaMariaDb({
     host: u.hostname,
@@ -18,6 +19,8 @@ function adapterFromUrl(url: string) {
     allowPublicKeyRetrieval: u.searchParams.get('allowPublicKeyRetrieval') === 'true',
     connectionLimit: 10,
     timezone: 'Z',
+    connectTimeout: 20000,
+    acquireTimeout: 30000,
     ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 }
