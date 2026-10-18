@@ -4,6 +4,10 @@ import { env } from '../config/env.js';
 
 function adapterFromUrl(url: string) {
   const u = new URL(url);
+  const sslMode = (u.searchParams.get('ssl-mode') || u.searchParams.get('sslmode') || '').toUpperCase();
+  const sslParam = u.searchParams.get('ssl');
+  const needsSsl = sslMode === 'REQUIRED' || sslMode === 'REQUIRE' || sslParam === 'true';
+
   return new PrismaMariaDb({
     host: u.hostname,
     port: Number(u.port || 3306),
@@ -14,6 +18,7 @@ function adapterFromUrl(url: string) {
     allowPublicKeyRetrieval: u.searchParams.get('allowPublicKeyRetrieval') === 'true',
     connectionLimit: 10,
     timezone: 'Z',
+    ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 }
 
