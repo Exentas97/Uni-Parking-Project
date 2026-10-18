@@ -142,13 +142,21 @@ const rateFor = (base: number, t: SpaceType) =>
   ({ STANDARD: base, COMPACT: base - 5, ACCESSIBLE: base, EV_CHARGING: base + 20, LARGE: base + 15, MOTORCYCLE: Math.round(base * 0.4) })[t];
 
 async function main() {
-  if (env.NODE_ENV === 'production') throw new Error('Refusing to seed a production database.');
-  const realUsers = await prisma.user.count({ where: { isDemo: false } });
-  if (realUsers > 0 && process.env.SEED_FORCE !== '1') {
-    throw new Error(`This database has ${realUsers} non-demo user(s). Seeding would erase them. Set SEED_FORCE=1 to proceed anyway.`);
+  const lotsCount = await prisma.parkingLot.count();
+  if (lotsCount > 0) {
+    if (env.NODE_ENV === 'production' && process.env.SEED_FORCE !== '1') {
+      console.log('Database already has parking lot data. Skipping seed in production.');
+      return;
+    }
   }
 
-  console.log('Clearing existing data…');
+  const realUsers = await prisma.user.count({ where: { isDemo: false } });
+  if (realUsers > 0 && process.env.SEED_FORCE !== '1') {
+    console.log(`Database has ${realUsers} real user(s). Skipping seed.`);
+    return;
+  }
+
+  console.log('Clearing existing demo data…');
   // One interactive transaction pins a single connection, so the session-level
   // FOREIGN_KEY_CHECKS switch applies to every TRUNCATE below.
   await prisma.$transaction(async (tx) => {
