@@ -1,0 +1,32 @@
+{
+  "name": "smartpark",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SmartPark — smart parking reservation and management platform",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "db:start": "node scripts/mysql.mjs start",
+    "db:init": "node scripts/mysql.mjs init",
+    "db:stop": "node scripts/mysql.mjs stop",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
+    "db:reset": "npm run reset -w server",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "lint": "npm run lint -w server && npm run lint -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.0": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.0": true
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.test
+.mysql/
+coverage/
+*.log
+server/src/generated/
+.DS_Store
+.claude/

@@ -1,0 +1,487 @@
+// SmartPark relational schema (MySQL 8 / InnoDB).
+// Conventions: snake_case table and column names, UTC DATETIME(3) timestamps,
+// DECIMAL(10,2) for money, explicit status enums. See docs/DATABASE.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+  // Emit ".js" import specifiers so the compiled output runs under plain Node.
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ───────────────────────────── Identity ─────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique @db.VarChar(191)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  firstName    String     @map("first_name") @db.VarChar(80)
+  lastName     String     @map("last_name") @db.VarChar(80)
+  phone        String?    @db.VarChar(32)
+  role         UserRole   @default(CUSTOMER)
+  status       UserStatus @default(ACTIVE)
+  isDemo       Boolean    @default(false) @map("is_demo")
+  lastLoginAt  DateTime?  @map("last_login_at") @db.DateTime(3)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  sessions        Session[]
+  vehicles        Vehicle[]
+  bookings        Booking[]
+  holds           BookingHold[]
+  payments        Payment[]
+  auditLogs       AuditLog[]
+  checkIns        ParkingSession[] @relation("CheckedInBy")
+  checkOuts       ParkingSession[] @relation("CheckedOutBy")
+
+  @@index([role, status])
+  @@map("users")
+}
+
+/// Server-side login sessions. Only a SHA-256 hash of the cookie token is stored.
+model Session {
+  id         String   @id @db.Char(64)
+  userId     Int      @map("user_id")
+  expiresAt  DateTime @map("expires_at") @db.DateTime(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.DateTime(3)
+  userAgent  String?  @map("user_agent") @db.VarChar(255)
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ───────────────────────────── Vehicles ─────────────────────────────
+
+enum VehicleType {
+  CAR
+  EV
+  MOTORCYCLE
+  VAN
+}
+
+model Vehicle {
+  id                 Int         @id @default(autoincrement())
+  userId             Int         @map("user_id")
+  registration       String      @db.VarChar(16)
+  /// Equals `registration` while the vehicle is active and NULL once archived, so the
+  /// unique index below enforces "one active owner per plate" while keeping history.
+  activeRegistration String?     @unique @map("active_registration") @db.VarChar(16)
+  vehicleType        VehicleType @map("vehicle_type")
+  make               String      @db.VarChar(60)
+  model              String      @db.VarChar(60)
+  color              String      @db.VarChar(30)
+  isDefault          Boolean     @default(false) @map("is_default")
+  archivedAt         DateTime?   @map("archived_at") @db.DateTime(3)
+  createdAt          DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  bookings Booking[]
+
+  @@index([userId, archivedAt])
+  @@index([registration])
+  @@map("vehicles")
+}
+
+// ───────────────────────────── Parking inventory ─────────────────────────────
+
+enum LotStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum ParkingType {
+  SURFACE
+  MULTI_STOREY
+  UNDERGROUND
+  COVERED
+}
+
+model ParkingLot {
+  id           Int         @id @default(autoincrement())
+  slug         String      @unique @db.VarChar(120)
+  name         String      @db.VarChar(120)
+  address      String      @db.VarChar(255)
+  area         String      @db.VarChar(80)
+  description  String      @db.Text
+  parkingType  ParkingType @map("parking_type")
+  /// Local opening time "HH:MM". Ignored when is24Hours = true.
+  opensAt      String?     @map("opens_at") @db.Char(5)
+  closesAt     String?     @map("closes_at") @db.Char(5)
+  is24Hours    Boolean     @default(false) @map("is_24_hours")
+  maxStayHours Int         @default(168) @map("max_stay_hours")
+  heightLimitCm Int?       @map("height_limit_cm")
+  /// WGS84 coordinates of the entrance. Optional; used for maps and directions.
+  latitude     Decimal?    @db.Decimal(9, 6)
+  longitude    Decimal?    @db.Decimal(9, 6)
+  rules        String?     @db.Text
+  imageUrl     String?     @map("image_url") @db.VarChar(500)
+  status       LotStatus   @default(ACTIVE)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+
+  spaces       ParkingSpace[]
+  zones        ParkingZone[]
+  facilities   LotFacility[]
+  bookings     Booking[]
+  pricingRules PricingRule[]
+
+  @@index([status, area])
+  @@map("parking_lots")
+}
+
+model Facility {
+  id   Int    @id @default(autoincrement())
+  code String @unique @db.VarChar(40)
+  name String @db.VarChar(80)
+
+  lots LotFacility[]
+
+  @@map("facilities")
+}
+
+model LotFacility {
+  lotId      Int @map("lot_id")
+  facilityId Int @map("facility_id")
+
+  lot      ParkingLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  facility Facility   @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([lotId, facilityId])
+  @@index([facilityId])
+  @@map("lot_facilities")
+}
+
+enum ZoneKind {
+  GENERAL
+  EXPRESS
+  EV
+  MOTORCYCLE
+  LARGE
+  ROOFTOP
+}
+
+enum ZoneStatus {
+  OPEN
+  CLOSED
+}
+
+/// A named area inside the facility (a level, the rooftop, the EV hub…). Spaces belong to one zone.
+model ParkingZone {
+  id          Int        @id @default(autoincrement())
+  lotId       Int        @map("lot_id")
+  code        String     @db.VarChar(8)
+  name        String     @db.VarChar(60)
+  /// Floor number: 0 = ground, negative = basement.
+  level       Int        @default(0)
+  kind        ZoneKind   @default(GENERAL)
+  description String?    @db.VarChar(255)
+  sortOrder   Int        @default(0) @map("sort_order")
+  status      ZoneStatus @default(OPEN)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  lot    ParkingLot     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  spaces ParkingSpace[]
+
+  @@unique([lotId, code])
+  @@index([lotId, sortOrder])
+  @@map("parking_zones")
+}
+
+enum SpaceType {
+  STANDARD
+  COMPACT
+  ACCESSIBLE
+  EV_CHARGING
+  LARGE
+  MOTORCYCLE
+}
+
+enum SpaceStatus {
+  ACTIVE
+  OUT_OF_SERVICE
+  ARCHIVED
+}
+
+model ParkingSpace {
+  id         Int         @id @default(autoincrement())
+  lotId      Int         @map("lot_id")
+  code       String      @db.VarChar(12)
+  /// Row/zone label used to draw the facility map (e.g. "A").
+  zone       String      @db.VarChar(8)
+  position   Int
+  spaceType  SpaceType   @default(STANDARD) @map("space_type")
+  hourlyRate Decimal     @map("hourly_rate") @db.Decimal(8, 2)
+  status     SpaceStatus @default(ACTIVE)
+  notes      String?     @db.VarChar(255)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+
+  lot      ParkingLot    @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  zoneRef  ParkingZone   @relation(fields: [lotId, zone], references: [lotId, code], onDelete: Restrict, onUpdate: Cascade)
+  bookings Booking[]
+  holds    BookingHold[]
+
+  @@unique([lotId, code])
+  @@index([lotId, status])
+  @@map("parking_spaces")
+}
+
+enum PricingRuleType {
+  /// Maximum charge per 24-hour block (value = amount).
+  DAILY_CAP
+  /// Percentage discount once a stay reaches minHours (value = percent).
+  LONG_STAY_DISCOUNT
+  /// Flat booking fee added to every reservation (value = amount).
+  SERVICE_FEE
+  /// Multiplier applied to the hourly rate for time beyond the booking end (value = multiplier).
+  OVERSTAY_MULTIPLIER
+}
+
+/// Pricing rules apply to one lot, or to every lot when lotId is NULL.
+model PricingRule {
+  id        Int             @id @default(autoincrement())
+  lotId     Int?            @map("lot_id")
+  name      String          @db.VarChar(120)
+  ruleType  PricingRuleType @map("rule_type")
+  value     Decimal         @db.Decimal(10, 2)
+  minHours  Int?            @map("min_hours")
+  isActive  Boolean         @default(true) @map("is_active")
+  createdAt DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.DateTime(3)
+
+  lot ParkingLot? @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@index([lotId, isActive])
+  @@map("pricing_rules")
+}
+
+// ───────────────────────────── Reservations ─────────────────────────────
+
+enum HoldStatus {
+  ACTIVE
+  CONVERTED
+  RELEASED
+  EXPIRED
+}
+
+/// A short-lived claim on a space while the customer completes checkout.
+model BookingHold {
+  id        Int        @id @default(autoincrement())
+  publicId  String     @unique @map("public_id") @db.Char(24)
+  userId    Int        @map("user_id")
+  spaceId   Int        @map("space_id")
+  startAt   DateTime   @map("start_at") @db.DateTime(3)
+  endAt     DateTime   @map("end_at") @db.DateTime(3)
+  expiresAt DateTime   @map("expires_at") @db.DateTime(3)
+  status    HoldStatus @default(ACTIVE)
+  createdAt DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space   ParkingSpace @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  booking Booking?
+
+  @@index([spaceId, status, expiresAt])
+  @@index([userId, status])
+  @@map("booking_holds")
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+model Booking {
+  id                 Int           @id @default(autoincrement())
+  reference          String        @unique @db.VarChar(16)
+  userId             Int           @map("user_id")
+  vehicleId          Int           @map("vehicle_id")
+  lotId              Int           @map("lot_id")
+  spaceId            Int           @map("space_id")
+  holdId             Int?          @unique @map("hold_id")
+  startAt            DateTime      @map("start_at") @db.DateTime(3)
+  endAt              DateTime      @map("end_at") @db.DateTime(3)
+  status             BookingStatus @default(PENDING_PAYMENT)
+  /// Unpaid bookings stop blocking the space after this moment.
+  paymentDueAt       DateTime      @map("payment_due_at") @db.DateTime(3)
+  billableHours      Int           @map("billable_hours")
+  hourlyRate         Decimal       @map("hourly_rate") @db.Decimal(8, 2)
+  baseAmount         Decimal       @map("base_amount") @db.Decimal(10, 2)
+  discountAmount     Decimal       @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  feeAmount          Decimal       @default(0) @map("fee_amount") @db.Decimal(10, 2)
+  totalAmount        Decimal       @map("total_amount") @db.Decimal(10, 2)
+  overstayAmount     Decimal       @default(0) @map("overstay_amount") @db.Decimal(10, 2)
+  refundAmount       Decimal       @default(0) @map("refund_amount") @db.Decimal(10, 2)
+  currency           String        @default("BDT") @db.Char(3)
+  idempotencyKey     String?       @unique @map("idempotency_key") @db.VarChar(80)
+  cancelledAt        DateTime?     @map("cancelled_at") @db.DateTime(3)
+  cancellationReason String?       @map("cancellation_reason") @db.VarChar(255)
+  isDemo             Boolean       @default(false) @map("is_demo")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  vehicle  Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  lot      ParkingLot      @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  space    ParkingSpace    @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  hold     BookingHold?    @relation(fields: [holdId], references: [id], onDelete: SetNull)
+  ticket   Ticket?
+  payments Payment[]
+  session  ParkingSession?
+
+  @@index([spaceId, startAt, endAt])
+  @@index([userId, startAt])
+  @@index([lotId, startAt])
+  @@index([status, startAt])
+  @@index([createdAt])
+  @@map("bookings")
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  REVOKED
+}
+
+model Ticket {
+  id         Int          @id @default(autoincrement())
+  bookingId  Int          @unique @map("booking_id")
+  /// Human-readable code shown on the ticket (not a secret).
+  code       String       @unique @db.VarChar(20)
+  /// Opaque random token encoded in the QR code. Contains no customer data.
+  qrToken    String       @unique @map("qr_token") @db.VarChar(64)
+  status     TicketStatus @default(VALID)
+  validFrom  DateTime     @map("valid_from") @db.DateTime(3)
+  validUntil DateTime     @map("valid_until") @db.DateTime(3)
+  issuedAt   DateTime     @default(now()) @map("issued_at") @db.DateTime(3)
+  usedAt     DateTime?    @map("used_at") @db.DateTime(3)
+  revokedAt  DateTime?    @map("revoked_at") @db.DateTime(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@map("tickets")
+}
+
+enum PaymentKind {
+  BOOKING
+  OVERSTAY
+  REFUND
+}
+
+enum PaymentMethod {
+  CARD
+  WALLET
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  reference      String        @unique @db.VarChar(20)
+  bookingId      Int           @map("booking_id")
+  userId         Int           @map("user_id")
+  kind           PaymentKind   @default(BOOKING)
+  amount         Decimal       @db.Decimal(10, 2)
+  currency       String        @default("BDT") @db.Char(3)
+  method         PaymentMethod
+  status         PaymentStatus @default(PENDING)
+  /// Every payment in this project is simulated — no money moves.
+  isSimulated    Boolean       @default(true) @map("is_simulated")
+  provider       String        @default("SIMULATED") @db.VarChar(40)
+  failureReason  String?       @map("failure_reason") @db.VarChar(255)
+  idempotencyKey String?       @unique @map("idempotency_key") @db.VarChar(80)
+  isDemo         Boolean       @default(false) @map("is_demo")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  processedAt    DateTime?     @map("processed_at") @db.DateTime(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+}
+
+/// A physical stay: created at check-in, closed at check-out.
+model ParkingSession {
+  id              Int           @id @default(autoincrement())
+  bookingId       Int           @unique @map("booking_id")
+  entryAt         DateTime      @map("entry_at") @db.DateTime(3)
+  exitAt          DateTime?     @map("exit_at") @db.DateTime(3)
+  status          SessionStatus @default(ACTIVE)
+  overstayMinutes Int           @default(0) @map("overstay_minutes")
+  extraCharge     Decimal       @default(0) @map("extra_charge") @db.Decimal(10, 2)
+  checkedInById   Int?          @map("checked_in_by")
+  checkedOutById  Int?          @map("checked_out_by")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+
+  booking      Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  checkedInBy  User?   @relation("CheckedInBy", fields: [checkedInById], references: [id], onDelete: SetNull)
+  checkedOutBy User?   @relation("CheckedOutBy", fields: [checkedOutById], references: [id], onDelete: SetNull)
+
+  @@index([status, entryAt])
+  @@map("parking_sessions")
+}
+
+// ───────────────────────────── Audit ─────────────────────────────
+
+/// Append-only. UPDATE and DELETE are blocked by database triggers.
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    Int?     @map("actor_id")
+  actorRole  String?  @map("actor_role") @db.VarChar(20)
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(40)
+  entityId   String?  @map("entity_id") @db.VarChar(40)
+  metadata   Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
