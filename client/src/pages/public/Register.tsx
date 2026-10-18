@@ -44,7 +44,7 @@ export default function Register() {
       { ...v, phone: v.phone || undefined },
       {
         onSuccess: ({ user }) => {
-          toast.success(`Welcome to SmartPark, ${user.firstName}.`);
+          toast.success(`Welcome to ParkEase, ${user.firstName}.`);
           navigate(safeNext(sp.get('next'), '/dashboard'), { replace: true });
         },
       },

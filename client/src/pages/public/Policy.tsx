@@ -20,7 +20,7 @@ export default function Policy() {
   const sections = privacy ? PRIVACY : TERMS;
   return (
     <div className="container-narrow max-w-3xl py-12 sm:py-16">
-      <PageHeader title={privacy ? 'Privacy' : 'Terms of use'} description={privacy ? 'How SmartPark handles your information.' : 'The rules that apply to SmartPark reservations.'} />
+      <PageHeader title={privacy ? 'Privacy' : 'Terms of use'} description={privacy ? 'How ParkEase handles your information.' : 'The rules that apply to ParkEase reservations.'} />
       <div className="space-y-8">
         {sections.map(([h, body]) => (
           <section key={h}>

@@ -1,4 +1,4 @@
-# SmartPark database design
+# ParkEase database design
 
 MySQL 8.4, InnoDB, `utf8mb4`. All timestamps are stored in UTC as `DATETIME(3)`; money is `DECIMAL(10,2)` (rates `DECIMAL(8,2)`). The schema is defined in [`server/prisma/schema.prisma`](../server/prisma/schema.prisma) and created by the migrations in [`server/prisma/migrations`](../server/prisma/migrations).
 

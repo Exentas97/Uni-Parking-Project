@@ -22,7 +22,7 @@ import { adminRouter } from './modules/admin/admin.routes.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -32,7 +32,7 @@ export function createApp() {
           imgSrc: ["'self'", 'data:', 'https:'],
           styleSrc: ["'self'", "'unsafe-inline'"],
           scriptSrc: ["'self'"],
-          connectSrc: ["'self'"],
+          connectSrc: ["'self'", 'https://*.vercel.app', 'https://*.onrender.com'],
           fontSrc: ["'self'", 'data:'],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],
@@ -43,20 +43,26 @@ export function createApp() {
   );
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => !req.url?.startsWith('/api') } }));
 
-  // In development the Vite dev server proxies /api, so requests are same-origin.
-  // This allows calling the API directly from the client origin as well.
-  if (!isProduction) {
-    app.use((req, res, next) => {
-      if (req.headers.origin === env.CLIENT_ORIGIN) {
-        res.setHeader('Access-Control-Allow-Origin', env.CLIENT_ORIGIN);
-        res.setHeader('Access-Control-Allow-Credentials', 'true');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token, Idempotency-Key');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-      }
-      if (req.method === 'OPTIONS') return void res.status(204).end();
-      next();
-    });
-  }
+  // Allow cross-origin requests from the client (development and Vercel deployments).
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    const isAllowed =
+      !origin ||
+      !isProduction ||
+      origin === env.CLIENT_ORIGIN ||
+      origin === 'https://uni-parking-project.vercel.app' ||
+      /^https:\/\/[\w-]+(\.[\w-]+)*\.vercel\.app$/.test(origin);
+
+    if (origin && isAllowed) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token, Idempotency-Key');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader('Vary', 'Origin');
+    }
+    if (req.method === 'OPTIONS') return void res.status(204).end();
+    next();
+  });
 
   const api = Router();
   api.use(apiLimiter);

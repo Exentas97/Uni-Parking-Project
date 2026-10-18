@@ -1,4 +1,4 @@
-// Shapes returned by the SmartPark API. Money is always a two-decimal string.
+// Shapes returned by the ParkEase API. Money is always a two-decimal string.
 
 export type Role = 'CUSTOMER' | 'STAFF' | 'ADMIN';
 export type VehicleType = 'CAR' | 'EV' | 'MOTORCYCLE' | 'VAN';

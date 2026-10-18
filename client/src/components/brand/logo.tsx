@@ -14,10 +14,10 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ to = '/', className, suffix }: { to?: string; className?: string; suffix?: string }) {
   return (
-    <Link to={to} className={cn('inline-flex items-center gap-2.5 rounded-md', className)} aria-label="SmartPark home">
+    <Link to={to} className={cn('inline-flex items-center gap-2.5 rounded-md', className)} aria-label="ParkEase home">
       <LogoMark />
       <span className="text-[1.0625rem] font-semibold tracking-tight text-ink">
-        SmartPark
+        ParkEase
         {suffix && <span className="ml-2 rounded-md bg-subtle px-1.5 py-0.5 text-meta font-medium text-ink-2">{suffix}</span>}
       </span>
     </Link>

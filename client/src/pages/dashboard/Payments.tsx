@@ -17,7 +17,7 @@ export default function Payments() {
     <>
       <PageHeader title="Payments" description="Every payment, overstay charge and refund on your account." />
       <Notice tone="warning" className="mb-5" title="All payments are simulated">
-        SmartPark is a demonstration system. No real money has been charged or refunded.
+        ParkEase is a demonstration system. No real money has been charged or refunded.
       </Notice>
       <Card className="overflow-hidden">
         {payments.isError ? (

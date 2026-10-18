@@ -2,7 +2,7 @@ import { RearCar } from '@/art/vehicles';
 import { STORY } from './story';
 
 /**
- * SmartPark Central as a cutaway, at real-world proportions: 1 m ≈ 62 units (a 4.5 m car
+ * ParkEase Central as a cutaway, at real-world proportions: 1 m ≈ 62 units (a 4.5 m car
  * is ~280 long). Bays are 2.7 m wide along the back wall of each floor; cars park nose-in
  * (you see their rears). The driving aisle runs in front, and a car lift (4.8 m platform)
  * links the floors on the right.
@@ -99,7 +99,7 @@ export function Garage() {
       {/* roof sign */}
       <g transform={`translate(7680 ${ROOF - 90})`}>
         <rect x="-380" y="-50" width="760" height="96" rx="20" fill={INK} />
-        <text x="0" y="20" textAnchor="middle" fontFamily="Anton, Impact, sans-serif" fontSize="66" fill="#C8E35A">SMARTPARK CENTRAL</text>
+        <text x="0" y="20" textAnchor="middle" fontFamily="Anton, Impact, sans-serif" fontSize="66" fill="#C8E35A">PARKEASE CENTRAL</text>
       </g>
 
       {/* ── entrance: a boom barrier. Cabinet at x 6258–6342, hinge at (6270, 669); the closed

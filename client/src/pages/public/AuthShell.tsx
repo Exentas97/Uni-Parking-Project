@@ -11,9 +11,9 @@ export function AuthShell({ title, description, children, footer }: { title: str
         <div className="mt-8">{children}</div>
         <p className="mt-8 text-center text-sm text-ink-2">{footer}</p>
       </div>
-      <aside className="relative hidden overflow-hidden rounded-[var(--radius-3xl)] bg-[#F4EFE6] ring-1 ring-[#16181D]/5 lg:block" aria-label="Why SmartPark">
+      <aside className="relative hidden overflow-hidden rounded-[var(--radius-3xl)] bg-[#F4EFE6] ring-1 ring-[#16181D]/5 lg:block" aria-label="Why ParkEase">
         <div className="p-10 pb-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B8A12]">SmartPark Central · Gulshan 2</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B8A12]">ParkEase Central · Gulshan 2</p>
           <h2 className="mt-3 max-w-sm font-display text-[2.6rem] uppercase leading-[0.92] text-ink">
             Stop circling.
             <br />

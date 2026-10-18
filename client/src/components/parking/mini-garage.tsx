@@ -50,7 +50,7 @@ export function MiniGarage({ level, bayCode, spec, parked, className }: { level:
       <rect x="92" y={floorY(FLOORS) + 4} width="356" height={GROUND - floorY(FLOORS) - 4} fill="#E3DCCD" />
       <rect x="86" y={floorY(FLOORS) - 4} width="368" height="10" rx="3" fill={INK} />
       <text x="270" y={floorY(FLOORS) - 10} textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="15" fill={INK} letterSpacing="1">
-        SMARTPARK CENTRAL
+        PARKEASE CENTRAL
       </text>
       {/* lift */}
       <rect x="414" y={floorY(FLOORS) + 6} width="30" height={GROUND - floorY(FLOORS) - 6} fill="#CFC6B3" />

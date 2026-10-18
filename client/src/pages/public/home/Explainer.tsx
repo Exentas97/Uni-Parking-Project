@@ -112,7 +112,7 @@ function World({ car }: { car: { body: 'sedan' | 'coupe' | 'suv' | 'hatch' | 'va
         <g transform="translate(4600 560)">
           <rect x="-6" y="0" width="12" height="120" fill={C.ink} />
           <rect x="-150" y="-70" width="300" height="80" rx="16" fill={C.lime} />
-          <text x="0" y="-18" textAnchor="middle" fontFamily="Anton, Impact, sans-serif" fontSize="34" fill={C.ink}>SMARTPARK →</text>
+          <text x="0" y="-18" textAnchor="middle" fontFamily="Anton, Impact, sans-serif" fontSize="34" fill={C.ink}>PARKEASE →</text>
         </g>
 
         {/* street: trees, lamps, people */}
@@ -440,9 +440,9 @@ export function Explainer() {
 
         {/* nav */}
         <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2.5 text-[#16181D]" aria-label="SmartPark home">
+          <Link to="/" className="flex items-center gap-2.5 text-[#16181D]" aria-label="ParkEase home">
             <LogoMark className="size-7" />
-            <span className="font-display text-[1.35rem] uppercase leading-none">SmartPark</span>
+            <span className="font-display text-[1.35rem] uppercase leading-none">ParkEase</span>
           </Link>
           <nav aria-label="Main" className={cn(mono, 'hidden items-center gap-7 text-[#16181D]/70 md:flex')}>
             <Link to="/" className="text-[#16181D]">Home</Link>
@@ -466,7 +466,7 @@ export function Explainer() {
         {menu && (
           <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-[#F4EFE6] px-5 py-5">
             <div className="flex items-center justify-between">
-              <span className="font-display text-[1.35rem] uppercase">SmartPark</span>
+              <span className="font-display text-[1.35rem] uppercase">ParkEase</span>
               <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="flex size-10 items-center justify-center rounded-full border-2 border-[#16181D]">
                 <X className="size-4" />
               </button>
@@ -509,7 +509,7 @@ export function Explainer() {
                 className="w-[180px] cursor-grab touch-none select-none rounded-2xl bg-[#C8E35A] p-3 text-[#16181D] shadow-[0_24px_40px_-18px_rgb(22_24_29/0.7)] active:cursor-grabbing"
                 aria-hidden
               >
-                <p className="font-mono text-[9px] uppercase tracking-[0.16em] opacity-60">SmartPark ticket</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] opacity-60">ParkEase ticket</p>
                 <div className="flex items-baseline justify-between">
                   <p className="font-display text-[2rem] leading-none">{STORY.bay}</p>
                   <p className="font-mono text-[9px] uppercase opacity-60">{STORY.levelName}</p>
@@ -534,7 +534,7 @@ export function Explainer() {
         <div className="pointer-events-none absolute inset-0 z-10 px-5 sm:px-8">
           <div className={capCls(cap === 'hero')} style={{ left: 20, top: 96 }}>
             <h1 className={cn(big, 'text-[clamp(4rem,10vw,10.5rem)]')}>Stop<br /><span className="text-[#6B8A12]">circling.</span></h1>
-            <p className={cn(mono, 'mt-4 text-[#16181D]/60')}>Scroll · {free != null ? `${free} bays free in Gulshan right now` : 'SmartPark Central, Gulshan 2'}</p>
+            <p className={cn(mono, 'mt-4 text-[#16181D]/60')}>Scroll · {free != null ? `${free} bays free in Gulshan right now` : 'ParkEase Central, Gulshan 2'}</p>
           </div>
           <div className={capCls(cap === 'hero')} style={{ right: 20, top: 150 }}>
             <div className="pointer-events-auto w-[min(23rem,calc(100vw-2.5rem))] rounded-[26px] bg-[#FFFDF8]/85 p-3 shadow-[0_10px_30px_-18px_rgb(22_24_29/0.5)] backdrop-blur">
@@ -594,7 +594,7 @@ export function Explainer() {
             return (
               <>
                 <div className={capCls(on)} style={{ left: 20, top: 110 }}>
-                  <p className={cn(mono, 'text-[#16181D]/60')}>6:4{Math.min(9, 1 + beat * 2)} pm · still stuck · Open SmartPark</p>
+                  <p className={cn(mono, 'text-[#16181D]/60')}>6:4{Math.min(9, 1 + beat * 2)} pm · still stuck · Open ParkEase</p>
                   <h2 key={l1 + l2} className={cn(big, 'mt-3 animate-[ex-pop_420ms_cubic-bezier(0.16,1,0.3,1)] text-[clamp(2.8rem,6.5vw,6.5rem)]')}>
                     {l1}
                     {l2 && (

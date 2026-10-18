@@ -49,9 +49,9 @@ export function PublicHeader() {
       )}
     >
       <div className="container-app flex h-[68px] items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="SmartPark home">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="ParkEase home">
           <LogoMark className="size-7" />
-          <span className="font-display text-[1.35rem] uppercase leading-none text-ink">SmartPark</span>
+          <span className="font-display text-[1.35rem] uppercase leading-none text-ink">ParkEase</span>
         </Link>
         <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex">
           {nav.map((n) => {
@@ -91,7 +91,7 @@ export function PublicHeader() {
           </Button>
         </div>
       </div>
-      <Sheet open={open} onOpenChange={setOpen} title={<span className="flex items-center gap-2"><LogoMark className="size-6" /> SmartPark</span>}>
+      <Sheet open={open} onOpenChange={setOpen} title={<span className="flex items-center gap-2"><LogoMark className="size-6" /> ParkEase</span>}>
         <nav aria-label="Mobile" className="flex flex-col p-3">
           {nav.map((n, i) => (
             <motion.div key={n.label} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i + 0.08, duration: 0.3 }}>
@@ -130,13 +130,13 @@ export function Footer() {
     <footer className="no-print relative overflow-hidden bg-[#16181D] text-white/70">
       <div className="container-app grid gap-12 py-16 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div className="max-w-xs">
-          <Link to="/" className="inline-flex items-center gap-2.5" aria-label="SmartPark home">
+          <Link to="/" className="inline-flex items-center gap-2.5" aria-label="ParkEase home">
             <LogoMark />
-            <span className="font-display text-[1.5rem] uppercase leading-none text-white">SmartPark</span>
+            <span className="font-display text-[1.5rem] uppercase leading-none text-white">ParkEase</span>
           </Link>
           <p className="mt-5 text-support leading-relaxed">One building in Gulshan 2. Pick a time, pick a bay, scan in. No circling.</p>
           <p className="mt-5 rounded-2xl border border-white/10 px-3 py-2.5 text-meta leading-relaxed">
-            A university database project. Payments are simulated, no real money is ever charged. SmartPark Central is a fictional demo facility.
+            A university database project. Payments are simulated, no real money is ever charged. ParkEase Central is a fictional demo facility.
           </p>
         </div>
         {cols.map((c) => (
@@ -154,10 +154,10 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <p aria-hidden className="container-app select-none font-display text-[clamp(4rem,17vw,16rem)] uppercase leading-[0.8] text-white/[0.06]">SmartPark</p>
+      <p aria-hidden className="container-app select-none font-display text-[clamp(4rem,17vw,16rem)] uppercase leading-[0.8] text-white/[0.06]">ParkEase</p>
       <div className="border-t border-white/10">
         <div className="container-app flex flex-col gap-2 py-6 font-mono text-[11px] uppercase tracking-[0.14em] sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} SmartPark · Gulshan 2, Dhaka</p>
+          <p>© {new Date().getFullYear()} ParkEase · Gulshan 2, Dhaka</p>
           <p>Times shown in your local time zone</p>
         </div>
       </div>

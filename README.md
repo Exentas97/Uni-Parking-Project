@@ -1,6 +1,6 @@
-# SmartPark
+# ParkEase
 
-A smart parking reservation and management platform built as a university database project, for one facility: **SmartPark Central** in Gulshan 2, Dhaka (seven zones over four levels). Drivers check live availability, pick an exact bay on the floor plan, check out with a (simulated) payment, and arrive with a single-use QR ticket. Staff verify tickets and manage parking sessions; administrators manage zones, spaces, pricing, users and analytics.
+A smart parking reservation and management platform built as a university database project, for one facility: **ParkEase Central** in Gulshan 2, Dhaka (seven zones over four levels). Drivers check live availability, pick an exact bay on the floor plan, check out with a (simulated) payment, and arrive with a single-use QR ticket. Staff verify tickets and manage parking sessions; administrators manage zones, spaces, pricing, users and analytics.
 
 The home page is an animated, scroll-driven explainer (flat vector illustration + GSAP, smooth-scrolled with Lenis): pick your car (body style and colour), and it gets stuck in Gulshan traffic, books bay B-04 on Level 2 on the phone (live zone counts and prices), drives out, stops at the barrier until you drag your ticket onto the scanner, takes the car lift and parks nose-in. The car you pick is remembered and appears on the Book page floor plan, where it drives into the bay you choose. Tickets are boarding-pass style with a tear-off QR stub, a full-screen barrier mode and an Add to calendar (.ics) export; the dashboard shows a cut-away of the garage with your bay and your past stays as cars parked in a row. The same flat art (cars in seven body styles, street scenes, QR tickets) is used across the app; pages slide in with a quick, light transition. All motion respects `prefers-reduced-motion`.
 
@@ -28,7 +28,7 @@ npm install
 
 ### 2. Create the database
 
-**Option A — local helper (no MySQL service needed).** This creates a private data directory in `.mysql/`, starts `mysqld` on `127.0.0.1:3306`, creates the `smartpark`, `smartpark_test` and `smartpark_shadow` databases with an app user, and writes `server/.env` and `server/.env.test` with a generated password and secret.
+**Option A — local helper (no MySQL service needed).** This creates a private data directory in `.mysql/`, starts `mysqld` on `127.0.0.1:3306`, creates the `parkease`, `parkease_test` and `parkease_shadow` databases with an app user, and writes `server/.env` and `server/.env.test` with a generated password and secret.
 
 ```bash
 npm run db:init
@@ -36,7 +36,7 @@ npm run db:init
 
 If MySQL is not installed in the default location, set `MYSQL_BASEDIR` first (for example `C:/Program Files/MySQL/MySQL Server 8.4`). After a reboot, run `npm run db:start`; to shut it down, run `npm run db:stop`.
 
-**Option B — existing MySQL server.** Copy `server/.env.example` to `server/.env` (and to `server/.env.test`, pointing at a separate `smartpark_test` database). Then fill in `DATABASE_URL`, `SHADOW_DATABASE_URL` and `SESSION_SECRET`. The migrations create triggers, so either grant the user `TRIGGER` and set `log_bin_trust_function_creators=1`, or run the migrations as an administrative user.
+**Option B — existing MySQL server.** Copy `server/.env.example` to `server/.env` (and to `server/.env.test`, pointing at a separate `parkease_test` database). Then fill in `DATABASE_URL`, `SHADOW_DATABASE_URL` and `SESSION_SECRET`. The migrations create triggers, so either grant the user `TRIGGER` and set `log_bin_trust_function_creators=1`, or run the migrations as an administrative user.
 
 ### 3. Migrate and seed
 
@@ -63,9 +63,9 @@ Seeded for development only and listed in [`server/prisma/seed.ts`](server/prism
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator | `admin@smartpark.test` | `SmartPark-Admin-1` |
-| Gate staff | `staff@smartpark.test` | `SmartPark-Staff-1` |
-| Customer | `customer@smartpark.test` | `SmartPark-Demo-1` |
+| Administrator | `admin@parkease.test` | `ParkEase-Admin-1` |
+| Gate staff | `staff@parkease.test` | `ParkEase-Staff-1` |
+| Customer | `customer@parkease.test` | `ParkEase-Demo-1` |
 
 All seeded rows are flagged `is_demo` and shown with a **Demo** label in the admin console.
 
@@ -74,7 +74,7 @@ All seeded rows are flagged `is_demo` and shown with a **Demo** label in the adm
 | Command | What it does |
 |---|---|
 | `npm run dev` | API (watch mode) and web app together |
-| `npm test` | Applies migrations to `smartpark_test`, then runs every backend test |
+| `npm test` | Applies migrations to `parkease_test`, then runs every backend test |
 | `npm run typecheck` | Strict TypeScript checks for server and client |
 | `npm run lint` | ESLint for server and client |
 | `npm run build` | Compiles the server and builds the client |
@@ -92,7 +92,7 @@ All seeded rows are flagged `is_demo` and shown with a **Demo** label in the adm
 
 ## Testing
 
-`npm test` runs 47 tests (4 files) against `smartpark_test`. They cover the scenarios below:
+`npm test` runs 47 tests (4 files) against `parkease_test`. They cover the scenarios below:
 
 | # | Scenario | Test |
 |---|---|---|

@@ -1,8 +1,8 @@
 {
-  "name": "smartpark",
+  "name": "parkease",
   "private": true,
   "version": "1.0.0",
-  "description": "SmartPark — smart parking reservation and management platform",
+  "description": "ParkEase — smart parking reservation and management platform",
   "workspaces": [
     "server",
     "client"

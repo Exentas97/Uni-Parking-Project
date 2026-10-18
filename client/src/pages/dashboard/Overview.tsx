@@ -115,7 +115,7 @@ export default function Overview() {
               <Link to="/book" className="col-span-2 flex items-center justify-between rounded-[var(--radius-xl)] bg-ink px-5 py-4 text-white transition-colors hover:bg-black sm:col-span-3">
                 <span>
                   <span className="block text-support text-white/60">Ready when you are</span>
-                  <span className="mt-1 block text-[1.1875rem] font-medium">Book a space at SmartPark Central</span>
+                  <span className="mt-1 block text-[1.1875rem] font-medium">Book a space at ParkEase Central</span>
                 </span>
                 <ArrowUpRight className="size-6" />
               </Link>

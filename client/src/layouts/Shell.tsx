@@ -68,9 +68,9 @@ export function Shell({ nav, search, actions, home }: { nav: ShellNavItem[]; sea
       <div className="relative mx-auto flex min-h-dvh max-w-[1680px] flex-col overflow-hidden bg-white/55 shadow-[0_30px_80px_-40px_rgb(21_23_28/0.25)] ring-1 ring-white/70 backdrop-blur-2xl sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[var(--radius-3xl)] lg:min-h-[calc(100dvh-2.5rem)]">
         {/* Top bar */}
         <header className="no-print flex h-[76px] shrink-0 items-center gap-4 px-4 sm:px-6 lg:px-7">
-          <Link to={home} className="flex items-center gap-2.5 rounded-full" aria-label="SmartPark home">
+          <Link to={home} className="flex items-center gap-2.5 rounded-full" aria-label="ParkEase home">
             <LogoMark className="size-8" />
-            <span className="hidden font-display text-[1.4rem] uppercase leading-none text-ink sm:inline">SmartPark</span>
+            <span className="hidden font-display text-[1.4rem] uppercase leading-none text-ink sm:inline">ParkEase</span>
           </Link>
           <Link to="/" className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#16181D]/15 px-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-2 transition-colors hover:border-[#16181D] hover:text-ink">
             <ArrowLeft className="size-3.5" /> Home

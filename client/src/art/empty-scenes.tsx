@@ -51,7 +51,7 @@ function Receipt() {
       <g className="sp-honk">
         <path d="M84 6 L156 6 L156 96 L150 102 L144 96 L138 102 L132 96 L126 102 L120 96 L114 102 L108 96 L102 102 L96 96 L90 102 L84 96 Z" fill="#FFFDF8" stroke={INK} strokeWidth="2" />
         <text x="120" y="26" textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="11" fill={INK}>
-          SMARTPARK
+          PARKEASE
         </text>
         {[38, 48, 58].map((y) => (
           <rect key={y} x="94" y={y} width="52" height="3" rx="1.5" fill={INK} opacity="0.12" />

@@ -1,6 +1,6 @@
 /**
- * Thin fetch wrapper for the SmartPark API.
- * - Same-origin cookies carry the session (httpOnly; never readable here).
+ * Thin fetch wrapper for the ParkEase API.
+ * - Same-origin and proxied cookies carry the session (httpOnly; never readable here).
  * - Mutating requests echo the CSRF cookie in X-CSRF-Token.
  * - Errors are normalised into ApiError with the server's code, message and field errors.
  */
@@ -29,7 +29,7 @@ let csrfPromise: Promise<string> | null = null;
 async function csrfToken() {
   const existing = readCookie('sp_csrf');
   if (existing) return decodeURIComponent(existing);
-  csrfPromise ??= fetch(`${BASE}/auth/csrf`, { credentials: 'same-origin' })
+  csrfPromise ??= fetch(`${BASE}/auth/csrf`, { credentials: 'include' })
     .then((r) => r.json())
     .then((b: { csrfToken: string }) => b.csrfToken)
     .finally(() => (csrfPromise = null));
@@ -59,11 +59,11 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     res = await fetch(`${BASE}${path}`, {
       method,
       headers,
-      credentials: 'same-origin',
+      credentials: 'include',
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', 'We could not reach SmartPark. Check your connection and try again.');
+    throw new ApiError(0, 'NETWORK', 'We could not reach ParkEase. Check your connection and try again.');
   }
 
   if (res.status === 204) return undefined as T;

@@ -28,7 +28,7 @@ export default function Payments() {
     <>
       <PageHeader title="Payments" description="Every booking payment, overstay charge and refund." />
       <Notice tone="warning" className="mb-5" title="Simulated transactions">
-        No real payment provider is connected. Every row is marked <SimulatedBadge /> and was processed by the SmartPark payment simulator.
+        No real payment provider is connected. Every row is marked <SimulatedBadge /> and was processed by the ParkEase payment simulator.
       </Notice>
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px_180px]">
         <SearchInput value={q} onChange={setQ} placeholder="Transaction, booking or email…" />

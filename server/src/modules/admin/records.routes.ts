@@ -126,7 +126,7 @@ recordsRouter.get('/reports/bookings.csv', requireAdmin, async (req, res) => {
   );
   await audit(req, { action: 'report.export', entityType: 'report', entityId: 'bookings', metadata: { from: r.from, to: r.to, rows: rows.length } });
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="smartpark-bookings-${r.from.toISOString().slice(0, 10)}-to-${r.to.toISOString().slice(0, 10)}.csv"`);
+  res.setHeader('Content-Disposition', `attachment; filename="parkease-bookings-${r.from.toISOString().slice(0, 10)}-to-${r.to.toISOString().slice(0, 10)}.csv"`);
   res.send([header.map(csvCell).join(','), ...lines].join('\r\n'));
 });
 

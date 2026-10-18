@@ -60,7 +60,7 @@ export function PriceBreakdown({ quote, loading }: { quote?: SummaryProps['quote
         <span className="text-sm font-medium text-ink">Total</span>
         <span className="text-heading font-semibold tabular text-ink">{money(quote.totalAmount)}</span>
       </div>
-      <p className="mt-1.5 text-meta text-ink-2">Calculated by SmartPark at the current rates. Includes all fees.</p>
+      <p className="mt-1.5 text-meta text-ink-2">Calculated by ParkEase at the current rates. Includes all fees.</p>
     </div>
   );
 }

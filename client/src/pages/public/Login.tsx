@@ -41,11 +41,11 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Sign in to SmartPark"
+      title="Sign in to ParkEase"
       description="Manage your bookings, tickets and vehicles."
       footer={
         <>
-          New to SmartPark?{' '}
+          New to ParkEase?{' '}
           <Link to={`/register${sp.get('next') ? `?next=${encodeURIComponent(sp.get('next')!)}` : ''}`} className="font-medium text-brand-deep hover:text-brand-hover">
             Create an account
           </Link>

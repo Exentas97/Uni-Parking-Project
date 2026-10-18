@@ -7,9 +7,9 @@
  * against a database that already contains non-demo users.
  *
  * Demo accounts (development only):
- *   admin@smartpark.test     SmartPark-Admin-1   (administrator)
- *   staff@smartpark.test     SmartPark-Staff-1   (gate staff)
- *   customer@smartpark.test  SmartPark-Demo-1    (customer)
+ *   admin@parkease.test     ParkEase-Admin-1   (administrator)
+ *   staff@parkease.test     ParkEase-Staff-1   (gate staff)
+ *   customer@parkease.test  ParkEase-Demo-1    (customer)
  */
 import 'dotenv/config';
 import { hash } from '@node-rs/argon2';
@@ -22,9 +22,9 @@ import { calculateOverstay, calculateQuote, type RuleInput } from '../src/servic
 import { TICKET_EARLY_ENTRY_MINUTES } from '../src/modules/payments/payments.service.js';
 
 export const DEMO_ACCOUNTS = {
-  admin: { email: 'admin@smartpark.test', password: 'SmartPark-Admin-1' },
-  staff: { email: 'staff@smartpark.test', password: 'SmartPark-Staff-1' },
-  customer: { email: 'customer@smartpark.test', password: 'SmartPark-Demo-1' },
+  admin: { email: 'admin@parkease.test', password: 'ParkEase-Admin-1' },
+  staff: { email: 'staff@parkease.test', password: 'ParkEase-Staff-1' },
+  customer: { email: 'customer@parkease.test', password: 'ParkEase-Demo-1' },
 };
 
 // ───────── Deterministic randomness ─────────
@@ -84,7 +84,7 @@ interface LotSeed {
 const STD: SpaceType = 'STANDARD';
 const LOTS: LotSeed[] = [
   {
-    name: 'SmartPark Central',
+    name: 'ParkEase Central',
     coords: [23.7937, 90.414],
     area: 'Gulshan',
     address: 'Plot 42, Gulshan Avenue, Gulshan 2, Dhaka 1212',

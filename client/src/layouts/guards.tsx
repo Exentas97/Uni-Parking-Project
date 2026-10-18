@@ -24,7 +24,7 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
         <EmptyState
           icon={<ShieldAlert />}
           title="You don’t have access to this page"
-          description="This area is limited to SmartPark staff. If you think this is a mistake, contact an administrator."
+          description="This area is limited to ParkEase staff. If you think this is a mistake, contact an administrator."
           action={
             <Button asChild variant="secondary">
               <Link to="/dashboard">Go to your dashboard</Link>

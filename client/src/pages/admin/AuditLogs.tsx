@@ -25,7 +25,7 @@ export default function AuditLogs() {
 
   return (
     <>
-      <PageHeader title="Audit logs" description="A permanent record of important operations across SmartPark." />
+      <PageHeader title="Audit logs" description="A permanent record of important operations across ParkEase." />
       <Notice tone="info" icon={<Lock />} className="mb-5">
         Audit history is append-only. Database triggers reject any attempt to edit or delete records — including by administrators.
       </Notice>

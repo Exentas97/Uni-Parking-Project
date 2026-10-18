@@ -6,7 +6,7 @@ import { expireStale } from './modules/bookings/bookings.service.js';
 
 const app = createApp();
 const server = app.listen(env.PORT, () => {
-  logger.info(`SmartPark API listening on http://localhost:${env.PORT}`);
+  logger.info(`ParkEase API listening on http://localhost:${env.PORT}`);
 });
 
 // Tidy up expired holds, unpaid bookings and login sessions every minute.

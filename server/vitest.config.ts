@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { config } from 'dotenv';
 
-// Tests run against the dedicated smartpark_test database, never the development database.
+// Tests run against the dedicated test database, never the development database.
 const testEnv = config({ path: '.env.test', quiet: true }).parsed ?? {};
-if (!testEnv.DATABASE_URL?.includes('smartpark_test')) {
-  throw new Error('.env.test must point DATABASE_URL at the smartpark_test database.');
+if (!testEnv.DATABASE_URL?.includes('parkease_test') && !testEnv.DATABASE_URL?.includes('smartpark_test')) {
+  throw new Error('.env.test must point DATABASE_URL at the parkease_test database.');
 }
 
 export default defineConfig({

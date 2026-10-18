@@ -67,7 +67,7 @@ export function BookingPhone({ t, total, zones = FALLBACK_ZONES }: { t: number; 
 
         {/* 0 · zone */}
         <div className={screen(0)}>
-          <p className={cn(mono, 'opacity-50')}>SmartPark Central</p>
+          <p className={cn(mono, 'opacity-50')}>ParkEase Central</p>
           <p className="font-display text-[1.9rem] uppercase leading-none">Where to?</p>
           {zones.map((z, k) => {
             const on = k === mineRow && (beat > 0 || tapped);

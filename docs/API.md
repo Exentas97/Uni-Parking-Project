@@ -1,4 +1,4 @@
-# SmartPark API (`/api/v1`)
+# ParkEase API (`/api/v1`)
 
 JSON over HTTPS. Authentication uses an http-only `sp_session` cookie. Every non-GET request must send the `sp_csrf` cookie value in an `X-CSRF-Token` header (signed double-submit; `GET /auth/csrf` issues the cookie).
 

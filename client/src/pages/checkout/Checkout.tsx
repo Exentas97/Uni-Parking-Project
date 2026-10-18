@@ -136,7 +136,7 @@ function ReviewStep({ hold, vehicle, onBack, onConfirmed }: { hold: Hold; vehicl
     <div className="space-y-6">
       <div>
         <h2 className="text-heading font-semibold text-ink">Review your booking</h2>
-        <p className="mt-1 text-sm text-ink-2">Check the details below. The price is calculated by SmartPark and locked when you continue.</p>
+        <p className="mt-1 text-sm text-ink-2">Check the details below. The price is calculated by ParkEase and locked when you continue.</p>
       </div>
       <Card className="p-5 sm:p-6">
         <DescriptionList
@@ -203,7 +203,7 @@ function PaymentStep({ booking }: { booking: Booking }) {
       </div>
 
       <Notice tone="warning" icon={<TriangleAlert />} title="Simulated payment">
-        This is a demonstration payment flow. No card details are collected and no money is charged. Choose the outcome to see how SmartPark handles each case.
+        This is a demonstration payment flow. No card details are collected and no money is charged. Choose the outcome to see how ParkEase handles each case.
       </Notice>
 
       {(lastFailed || (pay.data && pay.data.status === 'FAILED')) && (

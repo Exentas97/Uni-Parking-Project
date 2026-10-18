@@ -17,9 +17,9 @@ function addToCalendar(t: Ticket) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//SmartPark//Pass//EN',
+    'PRODID:-//ParkEase//Pass//EN',
     'BEGIN:VEVENT',
-    `UID:${t.code}@smartpark`,
+    `UID:${t.code}@parkease`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
     `DTSTART:${icsDate(b.startAt)}`,
     `DTEND:${icsDate(b.endAt)}`,
@@ -29,13 +29,13 @@ function addToCalendar(t: Ticket) {
     'BEGIN:VALARM',
     'TRIGGER:-PT30M',
     'ACTION:DISPLAY',
-    'DESCRIPTION:Your SmartPark bay opens now',
+    'DESCRIPTION:Your ParkEase bay opens now',
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: `smartpark-${b.space.code}.ics` });
+  const a = Object.assign(document.createElement('a'), { href: url, download: `parkease-${b.space.code}.ics` });
   a.click();
   URL.revokeObjectURL(url);
 }
