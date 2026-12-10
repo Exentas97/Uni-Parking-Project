@@ -65,12 +65,12 @@ function bookingWhere(q: z.infer<typeof bookingListSchema>): Prisma.BookingWhere
     ...(q.q
       ? {
           OR: [
-            { reference: { contains: q.q } },
-            { user: { email: { contains: q.q } } },
-            { user: { lastName: { contains: q.q } } },
-            { user: { firstName: { contains: q.q } } },
-            { vehicle: { registration: { contains: q.q } } },
-            { space: { code: { contains: q.q } } },
+            { reference: { contains: q.q, mode: 'insensitive' } },
+            { user: { email: { contains: q.q, mode: 'insensitive' } } },
+            { user: { lastName: { contains: q.q, mode: 'insensitive' } } },
+            { user: { firstName: { contains: q.q, mode: 'insensitive' } } },
+            { vehicle: { registration: { contains: q.q, mode: 'insensitive' } } },
+            { space: { code: { contains: q.q, mode: 'insensitive' } } },
           ],
         }
       : {}),
@@ -157,7 +157,7 @@ recordsRouter.get('/users', requireAdmin, async (req, res) => {
   const where: Prisma.UserWhereInput = {
     ...(q.role ? { role: q.role } : {}),
     ...(q.status ? { status: q.status } : {}),
-    ...(q.q ? { OR: [{ email: { contains: q.q } }, { firstName: { contains: q.q } }, { lastName: { contains: q.q } }, { phone: { contains: q.q } }] } : {}),
+    ...(q.q ? { OR: [{ email: { contains: q.q, mode: 'insensitive' } }, { firstName: { contains: q.q, mode: 'insensitive' } }, { lastName: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q, mode: 'insensitive' } }] } : {}),
   };
   const [items, total] = await Promise.all([
     prisma.user.findMany({
@@ -230,7 +230,7 @@ recordsRouter.get('/vehicles', requireAdmin, async (req, res) => {
   const where: Prisma.VehicleWhereInput = {
     archivedAt: null,
     ...(q.vehicleType ? { vehicleType: q.vehicleType } : {}),
-    ...(q.q ? { OR: [{ registration: { contains: q.q } }, { make: { contains: q.q } }, { model: { contains: q.q } }, { user: { email: { contains: q.q } } }] } : {}),
+    ...(q.q ? { OR: [{ registration: { contains: q.q, mode: 'insensitive' } }, { make: { contains: q.q, mode: 'insensitive' } }, { model: { contains: q.q, mode: 'insensitive' } }, { user: { email: { contains: q.q, mode: 'insensitive' } } }] } : {}),
   };
   const [items, total] = await Promise.all([
     prisma.vehicle.findMany({
@@ -262,7 +262,7 @@ recordsRouter.get('/payments', requireAdmin, async (req, res) => {
     ...(q.status ? { status: q.status } : {}),
     ...(q.kind ? { kind: q.kind } : {}),
     ...(q.from || q.to ? { createdAt: { gte: q.from, lte: q.to } } : {}),
-    ...(q.q ? { OR: [{ reference: { contains: q.q } }, { booking: { reference: { contains: q.q } } }, { user: { email: { contains: q.q } } }] } : {}),
+    ...(q.q ? { OR: [{ reference: { contains: q.q, mode: 'insensitive' } }, { booking: { reference: { contains: q.q, mode: 'insensitive' } } }, { user: { email: { contains: q.q, mode: 'insensitive' } } }] } : {}),
   };
   const [items, total, sums] = await Promise.all([
     prisma.payment.findMany({
@@ -298,7 +298,7 @@ recordsRouter.get('/audit-logs', requireAdmin, async (req, res) => {
   const where: Prisma.AuditLogWhereInput = {
     ...(q.entityType ? { entityType: q.entityType } : {}),
     ...(q.from || q.to ? { createdAt: { gte: q.from, lte: q.to } } : {}),
-    ...(q.q ? { OR: [{ action: { contains: q.q } }, { entityId: { contains: q.q } }, { actor: { email: { contains: q.q } } }] } : {}),
+    ...(q.q ? { OR: [{ action: { contains: q.q, mode: 'insensitive' } }, { entityId: { contains: q.q, mode: 'insensitive' } }, { actor: { email: { contains: q.q, mode: 'insensitive' } } }] } : {}),
   };
   const [items, total, types] = await Promise.all([
     prisma.auditLog.findMany({
@@ -325,19 +325,19 @@ recordsRouter.get('/search', requireStaff, async (req, res) => {
   const isAdmin = req.user!.role === 'ADMIN';
   const [bookings, users, lots] = await Promise.all([
     prisma.booking.findMany({
-      where: { OR: [{ reference: { contains: q } }, { vehicle: { registration: { contains: q } } }] },
+      where: { OR: [{ reference: { contains: q, mode: 'insensitive' } }, { vehicle: { registration: { contains: q, mode: 'insensitive' } } }] },
       select: { reference: true, status: true, lot: { select: { name: true } }, vehicle: { select: { registration: true } } },
       take: 5,
       orderBy: { createdAt: 'desc' },
     }),
     isAdmin
       ? prisma.user.findMany({
-          where: { OR: [{ email: { contains: q } }, { firstName: { contains: q } }, { lastName: { contains: q } }] },
+          where: { OR: [{ email: { contains: q, mode: 'insensitive' } }, { firstName: { contains: q, mode: 'insensitive' } }, { lastName: { contains: q, mode: 'insensitive' } }] },
           select: { id: true, firstName: true, lastName: true, email: true, role: true },
           take: 5,
         })
       : Promise.resolve([]),
-    isAdmin ? prisma.parkingLot.findMany({ where: { name: { contains: q } }, select: { id: true, name: true, area: true }, take: 5 }) : Promise.resolve([]),
+    isAdmin ? prisma.parkingLot.findMany({ where: { name: { contains: q, mode: 'insensitive' } }, select: { id: true, name: true, area: true }, take: 5 }) : Promise.resolve([]),
   ]);
   res.json({ bookings, users, lots });
 });

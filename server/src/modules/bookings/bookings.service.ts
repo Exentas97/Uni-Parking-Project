@@ -292,10 +292,10 @@ export async function listMyBookings(userId: number, query: BookingListQuery) {
           AND: [
             {
               OR: [
-                { reference: { contains: query.q } },
-                { lot: { name: { contains: query.q } } },
-                { space: { code: { contains: query.q } } },
-                { vehicle: { registration: { contains: query.q } } },
+                { reference: { contains: query.q, mode: 'insensitive' } },
+                { lot: { name: { contains: query.q, mode: 'insensitive' } } },
+                { space: { code: { contains: query.q, mode: 'insensitive' } } },
+                { vehicle: { registration: { contains: query.q, mode: 'insensitive' } } },
               ],
             },
           ],

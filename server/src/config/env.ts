@@ -4,7 +4,7 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  DATABASE_URL: z.string().startsWith('mysql://'),
+  DATABASE_URL: z.string().refine((v) => v.startsWith('postgresql://') || v.startsWith('postgres://'), 'DATABASE_URL must be a postgresql:// URL'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
   APP_TIMEZONE: z.string().default('UTC'),

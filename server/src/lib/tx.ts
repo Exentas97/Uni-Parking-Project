@@ -3,8 +3,8 @@ import { prisma, type Tx } from './prisma.js';
 const isRetryable = (err: unknown) => {
   const text = String((err as { message?: string })?.message ?? err);
   const code = (err as { code?: string })?.code;
-  // P2034: transaction write conflict / deadlock; MySQL 1213 deadlock, 1205 lock wait timeout.
-  return code === 'P2034' || /deadlock|1213|lock wait timeout|1205/i.test(text);
+  // P2034: transaction write conflict / deadlock; Postgres 40P01 deadlock, 40001 serialization failure.
+  return code === 'P2034' || /deadlock|1213|lock wait timeout|1205|40001|40P01|could not serialize/i.test(text);
 };
 
 /**

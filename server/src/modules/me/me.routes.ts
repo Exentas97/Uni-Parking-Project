@@ -161,7 +161,7 @@ meRouter.get('/me/dashboard', requireAuth, async (req, res) => {
   // Net spending per calendar month (UTC) for the last six months, from processed payments.
   const sixMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
   const monthly = await prisma.$queryRaw<{ month: string; kind: string; total: string }[]>`
-    SELECT DATE_FORMAT(processed_at, '%Y-%m') AS month, kind, SUM(amount) AS total
+    SELECT to_char(processed_at, 'YYYY-MM') AS month, kind, SUM(amount) AS total
     FROM payments
     WHERE user_id = ${userId} AND status = 'SUCCEEDED' AND processed_at >= ${sixMonthsAgo}
     GROUP BY month, kind`;

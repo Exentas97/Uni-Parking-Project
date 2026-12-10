@@ -72,7 +72,7 @@ inventoryRouter.get('/parking-lots', async (req, res) => {
   const lots = await prisma.parkingLot.findMany({
     where: {
       ...(q.status ? { status: q.status } : {}),
-      ...(q.q ? { OR: [{ name: { contains: q.q } }, { area: { contains: q.q } }, { address: { contains: q.q } }] } : {}),
+      ...(q.q ? { OR: [{ name: { contains: q.q, mode: 'insensitive' } }, { area: { contains: q.q, mode: 'insensitive' } }, { address: { contains: q.q, mode: 'insensitive' } }] } : {}),
     },
     orderBy: [{ status: 'asc' }, { name: 'asc' }],
     include: {
@@ -280,7 +280,7 @@ inventoryRouter.get('/parking-spaces', async (req, res) => {
     ...(q.status ? { status: q.status } : { status: { not: 'ARCHIVED' } }),
     ...(q.spaceType ? { spaceType: q.spaceType } : {}),
     ...(q.zone ? { zone: q.zone.toUpperCase() } : {}),
-    ...(q.q ? { code: { contains: q.q } } : {}),
+    ...(q.q ? { code: { contains: q.q, mode: 'insensitive' } } : {}),
   };
   const [items, total] = await Promise.all([
     prisma.parkingSpace.findMany({

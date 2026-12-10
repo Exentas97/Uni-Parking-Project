@@ -78,7 +78,7 @@ export async function searchLots(p: SearchParams) {
     ...(p.area ? { area: p.area } : {}),
     ...(p.parkingTypes?.length ? { parkingType: { in: p.parkingTypes } } : {}),
     ...(p.q
-      ? { OR: [{ name: { contains: p.q } }, { address: { contains: p.q } }, { area: { contains: p.q } }] }
+      ? { OR: [{ name: { contains: p.q, mode: 'insensitive' } }, { address: { contains: p.q, mode: 'insensitive' } }, { area: { contains: p.q, mode: 'insensitive' } }] }
       : {}),
     // Every requested facility must be present.
     ...(p.facilities?.length

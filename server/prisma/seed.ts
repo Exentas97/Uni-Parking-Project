@@ -157,16 +157,10 @@ async function main() {
   }
 
   console.log('Clearing existing demo data…');
-  // One interactive transaction pins a single connection, so the session-level
-  // FOREIGN_KEY_CHECKS switch applies to every TRUNCATE below.
-  await prisma.$transaction(async (tx) => {
-    await tx.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
-    for (const t of ['audit_logs', 'parking_sessions', 'payments', 'tickets', 'bookings', 'booking_holds', 'pricing_rules', 'lot_facilities', 'facilities', 'parking_spaces', 'parking_zones', 'parking_lots', 'vehicles', 'sessions', 'users']) {
-      // TRUNCATE does not fire the append-only triggers on audit_logs.
-      await tx.$executeRawUnsafe(`TRUNCATE TABLE \`${t}\``);
-    }
-    await tx.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');
-  }, { timeout: 60_000 });
+  // TRUNCATE ... CASCADE clears every table in one statement regardless of foreign keys,
+  // and does not fire the append-only triggers on audit_logs.
+  const tables = ['audit_logs', 'parking_sessions', 'payments', 'tickets', 'bookings', 'booking_holds', 'pricing_rules', 'lot_facilities', 'facilities', 'parking_spaces', 'parking_zones', 'parking_lots', 'vehicles', 'sessions', 'users'];
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${tables.map((t) => `"${t}"`).join(', ')} RESTART IDENTITY CASCADE`);
 
   // ── Users ──
   console.log('Creating users and vehicles…');

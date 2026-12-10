@@ -79,12 +79,12 @@ export async function analytics(from: Date, to: Date) {
 
   const [revenueRows, bookingRows, statusRows, overlapping, spaceCount, lotRows] = await Promise.all([
     prisma.$queryRaw<{ day: string; kind: string; total: string }[]>`
-      SELECT DATE_FORMAT(processed_at, '%Y-%m-%d') AS day, kind, SUM(amount) AS total
+      SELECT to_char(processed_at, 'YYYY-MM-DD') AS day, kind, SUM(amount) AS total
       FROM payments
       WHERE status = 'SUCCEEDED' AND processed_at >= ${from} AND processed_at < ${to}
       GROUP BY day, kind`,
     prisma.$queryRaw<{ day: string; total: bigint }[]>`
-      SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day, COUNT(*) AS total
+      SELECT to_char(created_at, 'YYYY-MM-DD') AS day, COUNT(*) AS total
       FROM bookings
       WHERE created_at >= ${from} AND created_at < ${to}
       GROUP BY day`,
@@ -170,7 +170,6 @@ export async function dashboard(year: number) {
   const now = new Date();
   const dayStart = zonedDateTime(localParts(now).date, '00:00');
   const yStart = new Date(dayStart.getTime() - 24 * HOUR_MS);
-  const hours = Array.from({ length: 24 }, (_, h) => new Date(dayStart.getTime() + h * HOUR_MS));
   const currentHour = Math.min(23, Math.floor((now.getTime() - dayStart.getTime()) / HOUR_MS));
 
   const lot = await prisma.parkingLot.findFirst({ where: { status: { not: 'ARCHIVED' } }, orderBy: { id: 'asc' }, select: { id: true, name: true, address: true, area: true, is24Hours: true, opensAt: true, closesAt: true } });
